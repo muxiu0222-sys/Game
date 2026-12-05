@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10172c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="左右チャレンジ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>LEFT OR RIGHT — 左右チャレンジ</title>
+<style>
+:root{color-scheme:dark;--muted:#a9b5d3}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,sans-serif;color:#fff;background:radial-gradient(circle at 50% -10%,#273a75,#111a36 48%,#090d1c 80%);display:grid;place-items:center;padding:20px;overflow-x:hidden}
+main{width:min(100%,560px)}h1{text-align:center;font-size:clamp(2rem,8vw,3rem);margin:5px 0;text-shadow:0 0 22px #54d8ff80}.sub{text-align:center;color:var(--muted);margin:0 0 20px}
+.panel{background:linear-gradient(145deg,#1b2747ee,#11182dee);border:1px solid #91a9ff44;border-radius:25px;padding:20px;box-shadow:0 22px 70px #0008}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#080f24aa;border:1px solid #ffffff18;border-radius:16px;padding:12px;text-align:center}.label{font-size:.8rem;color:var(--muted)}.value{font-size:1.8rem;font-weight:850;font-variant-numeric:tabular-nums}#chance{color:#75f0c5}
+.progress{height:7px;background:#080f24;border-radius:99px;overflow:hidden;margin-top:15px}#bar{height:100%;width:100%;background:linear-gradient(90deg,#47e8c0,#58a9ff);transition:width .4s}
+.arena{margin:17px 0;padding:24px 10px;min-height:180px;border-radius:20px;background:linear-gradient(135deg,#18284b,#10172c);border:1px solid #ffffff18;display:grid;place-items:center;text-align:center;overflow:hidden}
+#orb{font-size:4rem;filter:drop-shadow(0 0 18px #80dfff99);animation:float 2.5s ease-in-out infinite}#message{font-size:1.5rem;font-weight:900;margin-top:7px}#detail{color:var(--muted);font-size:.9rem;margin-top:6px}#combo{color:#ffe58a;font-weight:800;margin-top:6px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{font:inherit;cursor:pointer;border:0;color:white;font-weight:850;border-radius:16px;padding:17px 10px;transition:transform .15s,filter .15s}button:active{transform:scale(.97)}button:disabled{opacity:.4}.choice{font-size:1.3rem}.left{background:linear-gradient(135deg,#2679ff,#5148d9)}.right{background:linear-gradient(135deg,#e83d9c,#a52ed0)}
+#next,#restart{width:100%;margin-top:12px;background:linear-gradient(100deg,#00bfa6,#3278ff);font-size:1.05rem}.hidden{display:none!important}.note{text-align:center;color:var(--muted);font-size:.78rem;line-height:1.6;margin:14px 4px}
+.win .arena{animation:pulse .65s ease-in-out 2} .win #orb{animation:pop .7s cubic-bezier(.2,1.7,.4,1)}.flash{position:fixed;inset:0;pointer-events:none;background:white;opacity:0;z-index:5}.flash.go{animation:flash .55s ease-out}.particle{position:fixed;z-index:6;pointer-events:none;font-size:23px;animation:burst 1.2s ease-out forwards}
+body.legendary{background:radial-gradient(circle at 50% 0,#7544a9,#19143c 48%,#080b1a)}body.legendary .panel{border-color:#ffdc70aa;box-shadow:0 0 40px #f5c34d55,0 22px 70px #0008}
+@keyframes float{50%{transform:translateY(-8px) rotate(4deg)}}@keyframes pop{0%{transform:scale(.2) rotate(-25deg)}65%{transform:scale(1.35) rotate(8deg)}100%{transform:scale(1)}}@keyframes pulse{50%{box-shadow:inset 0 0 55px #ffe76b66,0 0 35px #8b6dff55}}@keyframes flash{0%{opacity:.8}100%{opacity:0}}@keyframes burst{0%{transform:translate(0,0) scale(.3);opacity:0}12%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.2) rotate(var(--r));opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="flash" id="flash"></div><main id="game">
+<h1>LEFT <span style="color:#54d8ff">OR</span> RIGHT</h1><p class="sub">左右を当てて、連勝記録を伸ばそう。</p>
+<section class="panel">
+<div class="stats"><div class="stat"><div class="label">LEVEL</div><div class="value" id="level">1</div></div><div class="stat"><div class="label">成功確率</div><div class="value" id="chance">100%</div></div><div class="stat"><div class="label">連勝</div><div class="value" id="wins">0</div></div><div class="stat"><div class="label">最高連勝</div><div class="value" id="best">0</div></div></div>
+<div class="progress"><div id="bar"></div></div>
+<div class="arena" id="arena"><div><div id="orb">❔</div><div id="message">どっちに入った？</div><div id="detail">左か右を選んでチャレンジ！</div><div id="combo"></div></div></div>
+<div class="choices" id="choices"><button class="choice left" id="left">⬅️ 左</button><button class="choice right" id="right">右 ➡️</button></div>
+<button id="next" class="hidden">次のレベルへ！ ✨</button><button id="restart" class="hidden">もう一度挑戦</button>
+</section><p class="note">成功率は毎回半分（100% → 50% → 25% → 12.5%…）。<br>連勝するほど演出が豪華になるよ！</p></main>
+<script>
+(()=>{let level=1,wins=0,best=Number(localStorage.getItem("lr-best")||0),locked=false;const $=id=>document.getElementById(id),chance=()=>Math.pow(.5,level-1);
+const pct=p=>p===1?"100%":(p*100).toFixed(12).replace(/0+$/,"").replace(/\.$/,"")+"%";
+const tier=n=>n>=10?5:n>=7?4:n>=5?3:n>=3?2:n>=2?1:0;
+const effects=[["✨","NICE!","光がきらめく！"],["🌟","GREAT!","星の輝きが増した！"],["💥","AMAZING!","大迫力の成功！！"],["🌈","RAINBOW!","画面が虹色に輝く！"],["⚡","UNBELIEVABLE!","雷鳴がとどろく！！"],["👑","LEGENDARY!!","伝説級の大成功！！！"]];
+function render(){$("level").textContent=level;$("chance").textContent=pct(chance());$("wins").textContent=wins;$("best").textContent=best;$("bar").style.width=(chance()*100)+"%";document.body.classList.toggle("legendary",wins>=10)}
+function particles(n){let symbols=["✨","⭐","💫","🎉","🌟","💎"];for(let i=0;i<n;i++){let p=document.createElement("span");p.className="particle";p.textContent=symbols[Math.random()*symbols.length|0];p.style.left=(8+Math.random()*84)+"vw";p.style.top=(35+Math.random()*35)+"vh";p.style.setProperty("--x",(Math.random()*440-220)+"px");p.style.setProperty("--y",(-100-Math.random()*430)+"px");p.style.setProperty("--r",(Math.random()*720-360)+"deg");document.body.appendChild(p);setTimeout(()=>p.remove(),1300)}}
+function success(){wins++;level++;best=Math.max(best,wins);localStorage.setItem("lr-best",best);render();let e=effects[tier(wins)];$("arena").classList.remove("win");void $("arena").offsetWidth;$("arena").classList.add("win");$("orb").textContent=e[0];$("message").textContent=e[1];$("detail").textContent=e[2];$("combo").textContent=wins+" COMBO";$("choices").classList.add("hidden");$("next").classList.remove("hidden");$("flash").classList.remove("go");void $("flash").offsetWidth;$("flash").classList.add("go");particles(10+tier(wins)*9)}
+function fail(pick){$("orb").textContent="💔";$("message").textContent="GAME OVER";$("detail").textContent="「"+pick+"」を選択！ "+wins+"連勝で終了。";$("combo").textContent="今回の成功確率："+pct(chance());$("choices").classList.add("hidden");$("restart").classList.remove("hidden");$("arena").animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:400})}
+function choose(pick){if(locked)return;locked=true;if(Math.random()<chance())success();else fail(pick)}
+function reset(){level=1;wins=0;locked=false;$("arena").classList.remove("win");$("orb").textContent="❔";$("message").textContent="どっちに入った？";$("detail").textContent="左か右を選んでチャレンジ！";$("combo").textContent="";$("choices").classList.remove("hidden");$("next").classList.add("hidden");$("restart").classList.add("hidden");render()}
+$("left").onclick=()=>choose("左");$("right").onclick=()=>choose("右");$("next").onclick=()=>{locked=false;$("arena").classList.remove("win");$("orb").textContent="❔";$("message").textContent="次はどっち？";$("detail").textContent="成功確率がさらに半分になった！";$("combo").textContent="";$("choices").classList.remove("hidden");$("next").classList.add("hidden");render()};$("restart").onclick=reset;render()})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
+</body></html>
